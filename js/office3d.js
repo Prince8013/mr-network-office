@@ -638,15 +638,15 @@ export class Office {
       apply(s);
       this._tween = null;
     });
-    el.addEventListener('pointerup', (e) => {
-      if (!dragging) return;
-      dragging = false;
-      if (moved < 9 && Date.now() - downAt < 600) {
-        const hit = pick(e.clientX, e.clientY);
-        if (hit && hit.kind === 'person' && this.h.onPerson) this.h.onPerson(hit.id);
-        else if (hit && hit.kind === 'dept' && this.h.onZone) this.h.onZone(hit.id);
-        else if (hit && hit.kind === 'board' && this.h.onBoard) this.h.onBoard();
-      }
+    el.addEventListener('pointerup', () => { dragging = false; });
+    // الاختيار بالضغط: بنستخدم click عشان يشتغل باللمس والماوس
+    el.addEventListener('click', (e) => {
+      if (moved > 10) { moved = 0; return; }
+      const hit = pick(e.clientX, e.clientY);
+      if (!hit) return;
+      if (hit.kind === 'person' && this.h.onPerson) this.h.onPerson(hit.id);
+      else if (hit.kind === 'dept' && this.h.onZone) this.h.onZone(hit.id);
+      else if (hit.kind === 'board' && this.h.onBoard) this.h.onBoard();
     });
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
