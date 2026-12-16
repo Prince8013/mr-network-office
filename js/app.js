@@ -691,7 +691,7 @@ function refreshAll(fullOffice) {
 
 /* ---------------- الإقلاع ---------------- */
 async function boot() {
-  const { state } = await loadState();
+  const { state, storageError } = await loadState();
   app.state = state;
   applyTheme();
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -705,6 +705,9 @@ async function boot() {
   window.addEventListener('hashchange', render);
   window.addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
   render();
+  if (storageError) {
+    toast('التخزين على الجهاز مش متاح هنا — الشغل هيفضل في الذاكرة ومش هيتحفظ بعد ما تقفل التطبيق');
+  }
   if (!state.settings.introSeen) setTimeout(() => app.introSheet(), 450);
 
   if ('serviceWorker' in navigator) {

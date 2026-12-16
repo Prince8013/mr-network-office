@@ -58,10 +58,29 @@ export function migrate(s) {
 }
 
 export async function loadState() {
-  const raw = await idbGet();
+  // التخزين ممكن يرفض (وضع خاص) أو يعلّق (بعض المتصفحات بتمنع IndexedDB من غير خطأ).
+  // في الحالتين التطبيق بيفتح في الذاكرة بدل ما يقف على شاشة التحميل للأبد.
+  let storageError = '';
+  let raw = null;
+  try {
+    raw = await Promise.race([
+      idbGet(),
+      new Promise((resolve) => setTimeout(() => resolve('timeout'), 3000))
+    ]);
+    if (raw === 'timeout') {
+      raw = null;
+      storageError = 'التخزين على الجهاز مش بيرد';
+    }
+  } catch (e) {
+    raw = null;
+    storageError = String((e && e.message) || e);
+  }
+  if (storageError) {
+    return { state: makeSeed(), fresh: true, storageError };
+  }
   if (!raw) {
     const seed = makeSeed();
-    await idbSet(seed);
+    try { await idbSet(seed); } catch (e) { /* الحفظ هيفشل برضه، وهنبين الحالة */ }
     return { state: seed, fresh: true };
   }
   return { state: migrate(raw), fresh: false };
