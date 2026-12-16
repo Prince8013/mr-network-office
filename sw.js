@@ -1,5 +1,5 @@
 // sw.js — كاش أوفلاين. غيّر الرقم مع كل نشر.
-const CACHE = 'mrn-office-v1.0.1';
+const CACHE = 'mrn-office-v1.0.2';
 const ASSETS = [
   './',
   './index.html',
